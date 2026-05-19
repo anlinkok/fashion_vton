@@ -1,165 +1,429 @@
-{
-  "last_node_id": 8,
-  "last_link_id": 5,
-  "nodes": [
-    {
-      "id": 1,
-      "type": "Note",
-      "pos": [-640, -360],
-      "size": [560, 260],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "properties": {},
-      "widgets_values": [
-        "01 单图试衣 FASHN-VTON\n\n用途：先用一张人物图 + 一张服装图测试试穿效果。\n\n使用方法：\n1. Load Image - Person：放人物/模特图。\n2. Load Image - Garment：放衣服图。\n3. Fashn VTON Inference：\n   garment_photo_type = flat-lay 平铺图，model 模特穿着图。\n   category = tops 上衣，bottoms 裤子，one-pieces 连衣裙。\n4. 整套建议先跑 tops，再把输出图当 Person 跑 bottoms。"
-      ],
-      "color": "#432",
-      "bgcolor": "#653"
-    },
-    {
-      "id": 2,
-      "type": "LoadImage",
-      "pos": [-640, 0],
-      "size": [300, 320],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [2], "slot_index": 0},
-        {"name": "MASK", "type": "MASK", "links": null, "slot_index": 1}
-      ],
-      "title": "Person / Model Image",
-      "properties": {"Node name for S&R": "LoadImage"},
-      "widgets_values": ["example.png", "image"]
-    },
-    {
-      "id": 3,
-      "type": "LoadImage",
-      "pos": [-640, 380],
-      "size": [300, 320],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [3], "slot_index": 0},
-        {"name": "MASK", "type": "MASK", "links": null, "slot_index": 1}
-      ],
-      "title": "Garment Image",
-      "properties": {"Node name for S&R": "LoadImage"},
-      "widgets_values": ["example.png", "image"]
-    },
-    {
-      "id": 4,
-      "type": "FashnVtonLoader",
-      "pos": [-200, 80],
-      "size": [340, 90],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "outputs": [
-        {"name": "pipeline", "type": "FASHN_VTON_PIPELINE", "links": [1], "slot_index": 0}
-      ],
-      "title": "(Down)load Fashn VTON",
-      "properties": {"Node name for S&R": "FashnVtonLoader"},
-      "widgets_values": ["fashn-ai/fashn-vton-1.5"]
-    },
-    {
-      "id": 5,
-      "type": "FashnVtonInference",
-      "pos": [240, 20],
-      "size": [430, 520],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {"name": "pipeline", "type": "FASHN_VTON_PIPELINE", "link": 1},
-        {"name": "person_image", "type": "IMAGE", "link": 2},
-        {"name": "garment_image", "type": "IMAGE", "link": 3}
-      ],
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [4, 5], "slot_index": 0}
-      ],
-      "title": "Fashn VTON Inference",
-      "properties": {"Node name for S&R": "FashnVtonInference"},
-      "widgets_values": [
-        "flat-lay",
-        "tops",
-        1,
-        true,
-        30,
-        1.8,
-        42,
-        true,
-        "auto",
-        "fashn_human_parser"
-      ]
-    },
-    {
-      "id": 6,
-      "type": "PreviewImage",
-      "pos": [760, 0],
-      "size": [360, 420],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {"name": "images", "type": "IMAGE", "link": 4}
-      ],
-      "outputs": [],
-      "properties": {"Node name for S&R": "PreviewImage"},
-      "widgets_values": []
-    },
-    {
-      "id": 7,
-      "type": "SaveImage",
-      "pos": [760, 470],
-      "size": [360, 120],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {"name": "images", "type": "IMAGE", "link": 5}
-      ],
-      "outputs": [],
-      "properties": {"Node name for S&R": "SaveImage"},
-      "widgets_values": ["fashion_tryon"]
-    },
-    {
-      "id": 8,
-      "type": "Note",
-      "pos": [240, 610],
-      "size": [560, 190],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "properties": {},
-      "widgets_values": [
-        "参数建议：\nsteps 30 快速测试，50 质量更好。\ncfg 1.5-3.0，过高容易颜色过饱和。\nkeep_model_loaded = true 会占显存但连续跑更快；显存不够改 false。\n商用前请确认服装模型和节点许可证。"
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
-    }
-  ],
-  "links": [
-    [1, 4, 0, 5, 0, "FASHN_VTON_PIPELINE"],
-    [2, 2, 0, 5, 1, "IMAGE"],
-    [3, 3, 0, 5, 2, "IMAGE"],
-    [4, 5, 0, 6, 0, "IMAGE"],
-    [5, 5, 0, 7, 0, "IMAGE"]
-  ],
-  "groups": [
-    {"id": 1, "title": "Inputs", "bounding": [-690, -60, 390, 800], "color": "#3f789e", "font_size": 24, "flags": {}},
-    {"id": 2, "title": "Try-on", "bounding": [-240, -10, 950, 590], "color": "#8A8", "font_size": 24, "flags": {}},
-    {"id": 3, "title": "Output", "bounding": [730, -60, 430, 690], "color": "#3f789e", "font_size": 24, "flags": {}}
-  ],
-  "config": {},
-  "extra": {
-    "ds": {"scale": 0.8, "offset": [760, 410]},
-    "frontendVersion": "1.41.21",
-    "VHS_latentpreview": false,
-    "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true
-  },
-  "version": 0.4
+﻿{
+    "last_node_id":  8,
+    "last_link_id":  5,
+    "nodes":  [
+                  {
+                      "id":  1,
+                      "type":  "Note",
+                      "pos":  [
+                                  -640,
+                                  -360
+                              ],
+                      "size":  [
+                                   560,
+                                   260
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  0,
+                      "mode":  0,
+                      "properties":  {
+
+                                     },
+                      "widgets_values":  [
+                                             "01 单图试衣 FASHN-VTON\n\n用途：先用一张人物图 + 一张服装图测试试穿效果。\n\n使用方法：\n1. Load Image - Person：放人物/模特图。\n2. Load Image - Garment：放衣服图。\n3. Fashn VTON Inference：\n   garment_photo_type = flat-lay 平铺图，model 模特穿着图。\n   category = tops 上衣，bottoms 裤子，one-pieces 连衣裙。\n4. 整套建议先跑 tops，再把输出图当 Person 跑 bottoms。"
+                                         ],
+                      "color":  "#432",
+                      "bgcolor":  "#653"
+                  },
+                  {
+                      "id":  2,
+                      "type":  "LoadImage",
+                      "pos":  [
+                                  -640,
+                                  0
+                              ],
+                      "size":  [
+                                   300,
+                                   320
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  1,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        2
+                                                    ],
+                                          "slot_index":  0
+                                      },
+                                      {
+                                          "name":  "MASK",
+                                          "type":  "MASK",
+                                          "links":  null,
+                                          "slot_index":  1
+                                      }
+                                  ],
+                      "title":  "Person / Model Image",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "LoadImage"
+                                     },
+                      "widgets_values":  [
+                                             "example.png",
+                                             "image"
+                                         ],
+                      "class_type":  "LoadImage",
+                      "_meta":  {
+                                    "title":  "Person / Model Image"
+                                }
+                  },
+                  {
+                      "id":  3,
+                      "type":  "LoadImage",
+                      "pos":  [
+                                  -640,
+                                  380
+                              ],
+                      "size":  [
+                                   300,
+                                   320
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  2,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        3
+                                                    ],
+                                          "slot_index":  0
+                                      },
+                                      {
+                                          "name":  "MASK",
+                                          "type":  "MASK",
+                                          "links":  null,
+                                          "slot_index":  1
+                                      }
+                                  ],
+                      "title":  "Garment Image",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "LoadImage"
+                                     },
+                      "widgets_values":  [
+                                             "example.png",
+                                             "image"
+                                         ],
+                      "class_type":  "LoadImage",
+                      "_meta":  {
+                                    "title":  "Garment Image"
+                                }
+                  },
+                  {
+                      "id":  4,
+                      "type":  "FashnVtonLoader",
+                      "pos":  [
+                                  -200,
+                                  80
+                              ],
+                      "size":  [
+                                   340,
+                                   90
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  3,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "pipeline",
+                                          "type":  "FASHN_VTON_PIPELINE",
+                                          "links":  [
+                                                        1
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "(Down)load Fashn VTON",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "FashnVtonLoader"
+                                     },
+                      "widgets_values":  [
+                                             "fashn-ai/fashn-vton-1.5"
+                                         ],
+                      "class_type":  "FashnVtonLoader",
+                      "_meta":  {
+                                    "title":  "(Down)load Fashn VTON"
+                                }
+                  },
+                  {
+                      "id":  5,
+                      "type":  "FashnVtonInference",
+                      "pos":  [
+                                  240,
+                                  20
+                              ],
+                      "size":  [
+                                   430,
+                                   520
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  4,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "pipeline",
+                                         "type":  "FASHN_VTON_PIPELINE",
+                                         "link":  1
+                                     },
+                                     {
+                                         "name":  "person_image",
+                                         "type":  "IMAGE",
+                                         "link":  2
+                                     },
+                                     {
+                                         "name":  "garment_image",
+                                         "type":  "IMAGE",
+                                         "link":  3
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        4,
+                                                        5
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "Fashn VTON Inference",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "FashnVtonInference"
+                                     },
+                      "widgets_values":  [
+                                             "flat-lay",
+                                             "tops",
+                                             1,
+                                             true,
+                                             30,
+                                             1.8,
+                                             42,
+                                             true,
+                                             "auto",
+                                             "fashn_human_parser"
+                                         ],
+                      "class_type":  "FashnVtonInference",
+                      "_meta":  {
+                                    "title":  "Fashn VTON Inference"
+                                }
+                  },
+                  {
+                      "id":  6,
+                      "type":  "PreviewImage",
+                      "pos":  [
+                                  760,
+                                  0
+                              ],
+                      "size":  [
+                                   360,
+                                   420
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  5,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "images",
+                                         "type":  "IMAGE",
+                                         "link":  4
+                                     }
+                                 ],
+                      "outputs":  [
+
+                                  ],
+                      "properties":  {
+                                         "Node name for S\u0026R":  "PreviewImage"
+                                     },
+                      "widgets_values":  [
+
+                                         ],
+                      "class_type":  "PreviewImage",
+                      "_meta":  {
+                                    "title":  "PreviewImage"
+                                }
+                  },
+                  {
+                      "id":  7,
+                      "type":  "SaveImage",
+                      "pos":  [
+                                  760,
+                                  470
+                              ],
+                      "size":  [
+                                   360,
+                                   120
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  6,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "images",
+                                         "type":  "IMAGE",
+                                         "link":  5
+                                     }
+                                 ],
+                      "outputs":  [
+
+                                  ],
+                      "properties":  {
+                                         "Node name for S\u0026R":  "SaveImage"
+                                     },
+                      "widgets_values":  [
+                                             "fashion_tryon"
+                                         ],
+                      "class_type":  "SaveImage",
+                      "_meta":  {
+                                    "title":  "SaveImage"
+                                }
+                  },
+                  {
+                      "id":  8,
+                      "type":  "Note",
+                      "pos":  [
+                                  240,
+                                  610
+                              ],
+                      "size":  [
+                                   560,
+                                   190
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  7,
+                      "mode":  0,
+                      "properties":  {
+
+                                     },
+                      "widgets_values":  [
+                                             "参数建议：\nsteps 30 快速测试，50 质量更好。\ncfg 1.5-3.0，过高容易颜色过饱和。\nkeep_model_loaded = true 会占显存但连续跑更快；显存不够改 false。\n商用前请确认服装模型和节点许可证。"
+                                         ],
+                      "color":  "#223",
+                      "bgcolor":  "#335"
+                  }
+              ],
+    "links":  [
+                  [
+                      1,
+                      4,
+                      0,
+                      5,
+                      0,
+                      "FASHN_VTON_PIPELINE"
+                  ],
+                  [
+                      2,
+                      2,
+                      0,
+                      5,
+                      1,
+                      "IMAGE"
+                  ],
+                  [
+                      3,
+                      3,
+                      0,
+                      5,
+                      2,
+                      "IMAGE"
+                  ],
+                  [
+                      4,
+                      5,
+                      0,
+                      6,
+                      0,
+                      "IMAGE"
+                  ],
+                  [
+                      5,
+                      5,
+                      0,
+                      7,
+                      0,
+                      "IMAGE"
+                  ]
+              ],
+    "groups":  [
+                   {
+                       "id":  1,
+                       "title":  "Inputs",
+                       "bounding":  [
+                                        -690,
+                                        -60,
+                                        390,
+                                        800
+                                    ],
+                       "color":  "#3f789e",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   },
+                   {
+                       "id":  2,
+                       "title":  "Try-on",
+                       "bounding":  [
+                                        -240,
+                                        -10,
+                                        950,
+                                        590
+                                    ],
+                       "color":  "#8A8",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   },
+                   {
+                       "id":  3,
+                       "title":  "Output",
+                       "bounding":  [
+                                        730,
+                                        -60,
+                                        430,
+                                        690
+                                    ],
+                       "color":  "#3f789e",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   }
+               ],
+    "config":  {
+
+               },
+    "extra":  {
+                  "ds":  {
+                             "scale":  0.8,
+                             "offset":  [
+                                            760,
+                                            410
+                                        ]
+                         },
+                  "frontendVersion":  "1.41.21",
+                  "VHS_latentpreview":  false,
+                  "VHS_MetadataImage":  true,
+                  "VHS_KeepIntermediate":  true
+              },
+    "version":  0.4
 }

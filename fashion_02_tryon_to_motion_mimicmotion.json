@@ -1,219 +1,589 @@
-{
-  "last_node_id": 11,
-  "last_link_id": 8,
-  "nodes": [
-    {
-      "id": 1,
-      "type": "Note",
-      "pos": [-700, -430],
-      "size": [680, 310],
-      "flags": {},
-      "order": 0,
-      "mode": 0,
-      "properties": {},
-      "widgets_values": [
-        "02 试衣后模仿视频动作\n\n用途：人物图 + 服装图先生成穿搭参考图，再用 MimicMotion 模仿动作视频。\n\n输入：\n- Person / Model Image：人物或模特图。\n- Garment Image：服装平铺图或模特穿着图。\n- Motion Reference Video：动作参考视频。\n\n说明：这不是逐帧替换原视频衣服，而是用换好衣服的参考图生成一段跟随参考视频动作的新视频。商业素材请使用成年人、本人授权或模特授权视频。"
-      ],
-      "color": "#432",
-      "bgcolor": "#653"
-    },
-    {
-      "id": 2,
-      "type": "LoadImage",
-      "pos": [-700, 0],
-      "size": [300, 320],
-      "flags": {},
-      "order": 1,
-      "mode": 0,
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [2], "slot_index": 0},
-        {"name": "MASK", "type": "MASK", "links": null, "slot_index": 1}
-      ],
-      "title": "Person / Model Image",
-      "properties": {"Node name for S&R": "LoadImage"},
-      "widgets_values": ["example.png", "image"]
-    },
-    {
-      "id": 3,
-      "type": "LoadImage",
-      "pos": [-700, 370],
-      "size": [300, 320],
-      "flags": {},
-      "order": 2,
-      "mode": 0,
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [3], "slot_index": 0},
-        {"name": "MASK", "type": "MASK", "links": null, "slot_index": 1}
-      ],
-      "title": "Garment Image",
-      "properties": {"Node name for S&R": "LoadImage"},
-      "widgets_values": ["example.png", "image"]
-    },
-    {
-      "id": 4,
-      "type": "FashnVtonLoader",
-      "pos": [-250, 60],
-      "size": [340, 90],
-      "flags": {},
-      "order": 3,
-      "mode": 0,
-      "outputs": [
-        {"name": "pipeline", "type": "FASHN_VTON_PIPELINE", "links": [1], "slot_index": 0}
-      ],
-      "title": "(Down)load Fashn VTON",
-      "properties": {"Node name for S&R": "FashnVtonLoader"},
-      "widgets_values": ["fashn-ai/fashn-vton-1.5"]
-    },
-    {
-      "id": 5,
-      "type": "FashnVtonInference",
-      "pos": [180, 20],
-      "size": [430, 520],
-      "flags": {},
-      "order": 4,
-      "mode": 0,
-      "inputs": [
-        {"name": "pipeline", "type": "FASHN_VTON_PIPELINE", "link": 1},
-        {"name": "person_image", "type": "IMAGE", "link": 2},
-        {"name": "garment_image", "type": "IMAGE", "link": 3}
-      ],
-      "outputs": [
-        {"name": "IMAGE", "type": "IMAGE", "links": [4, 5, 7], "slot_index": 0}
-      ],
-      "title": "Fashn VTON Inference",
-      "properties": {"Node name for S&R": "FashnVtonInference"},
-      "widgets_values": [
-        "flat-lay",
-        "tops",
-        1,
-        true,
-        30,
-        1.8,
-        42,
-        true,
-        "auto",
-        "fashn_human_parser"
-      ]
-    },
-    {
-      "id": 6,
-      "type": "SaveImage",
-      "pos": [690, 20],
-      "size": [330, 120],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [
-        {"name": "images", "type": "IMAGE", "link": 4}
-      ],
-      "outputs": [],
-      "title": "Save Try-on Reference",
-      "properties": {"Node name for S&R": "SaveImage"},
-      "widgets_values": ["fashion_motion_reference"]
-    },
-    {
-      "id": 7,
-      "type": "PreviewImage",
-      "pos": [690, 180],
-      "size": [330, 360],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [
-        {"name": "images", "type": "IMAGE", "link": 7}
-      ],
-      "outputs": [],
-      "properties": {"Node name for S&R": "PreviewImage"},
-      "widgets_values": []
-    },
-    {
-      "id": 8,
-      "type": "LoadVideo",
-      "pos": [-250, 670],
-      "size": [340, 100],
-      "flags": {},
-      "order": 7,
-      "mode": 0,
-      "outputs": [
-        {"name": "VIDEO", "type": "VIDEO", "links": [6], "slot_index": 0}
-      ],
-      "title": "Motion Reference Video",
-      "properties": {"Node name for S&R": "LoadVideo"},
-      "widgets_values": ["motion_reference.mp4"]
-    },
-    {
-      "id": 9,
-      "type": "MimicMotionNode",
-      "pos": [180, 650],
-      "size": [430, 420],
-      "flags": {},
-      "order": 8,
-      "mode": 0,
-      "inputs": [
-        {"name": "ref_image", "type": "IMAGE", "link": 5},
-        {"name": "ref_video_path", "type": "VIDEO", "link": 6}
-      ],
-      "outputs": [
-        {"name": "VIDEO", "type": "VIDEO", "links": [8], "slot_index": 0}
-      ],
-      "title": "MimicMotion",
-      "properties": {"Node name for S&R": "MimicMotionNode"},
-      "widgets_values": [768, 2, 16, 6, 8, 25, 2.0, 15, 42]
-    },
-    {
-      "id": 10,
-      "type": "PreViewVideo",
-      "pos": [690, 680],
-      "size": [330, 160],
-      "flags": {},
-      "order": 9,
-      "mode": 0,
-      "inputs": [
-        {"name": "video", "type": "VIDEO", "link": 8}
-      ],
-      "outputs": [],
-      "title": "Preview Output Video",
-      "properties": {"Node name for S&R": "PreViewVideo"},
-      "widgets_values": []
-    },
-    {
-      "id": 11,
-      "type": "Note",
-      "pos": [-700, 760],
-      "size": [760, 260],
-      "flags": {},
-      "order": 10,
-      "mode": 0,
-      "properties": {},
-      "widgets_values": [
-        "动作和身材说明：\n- 大幅身材变化会让衣服和人体边界不稳定，建议先保持身材接近原图。\n- 胸部/布料晃动应尽量来自 Motion Reference Video 的真实动作，MimicMotion 只是跟随动作，不是物理仿真。\n- sample_stride 越大视频越短、动作越跳；2 是测试值。\n- 先用 576 分辨率测试，稳定后改 768。"
-      ],
-      "color": "#223",
-      "bgcolor": "#335"
-    }
-  ],
-  "links": [
-    [1, 4, 0, 5, 0, "FASHN_VTON_PIPELINE"],
-    [2, 2, 0, 5, 1, "IMAGE"],
-    [3, 3, 0, 5, 2, "IMAGE"],
-    [4, 5, 0, 6, 0, "IMAGE"],
-    [5, 5, 0, 9, 0, "IMAGE"],
-    [6, 8, 0, 9, 1, "VIDEO"],
-    [7, 5, 0, 7, 0, "IMAGE"],
-    [8, 9, 0, 10, 0, "VIDEO"]
-  ],
-  "groups": [
-    {"id": 1, "title": "Inputs", "bounding": [-750, -70, 390, 810], "color": "#3f789e", "font_size": 24, "flags": {}},
-    {"id": 2, "title": "Try-on", "bounding": [-290, -30, 950, 600], "color": "#8A8", "font_size": 24, "flags": {}},
-    {"id": 3, "title": "Motion", "bounding": [-290, 600, 1350, 500], "color": "#88A", "font_size": 24, "flags": {}}
-  ],
-  "config": {},
-  "extra": {
-    "ds": {"scale": 0.7, "offset": [790, 430]},
-    "frontendVersion": "1.41.21",
-    "VHS_latentpreview": false,
-    "VHS_MetadataImage": true,
-    "VHS_KeepIntermediate": true
-  },
-  "version": 0.4
+﻿{
+    "last_node_id":  11,
+    "last_link_id":  8,
+    "nodes":  [
+                  {
+                      "id":  1,
+                      "type":  "Note",
+                      "pos":  [
+                                  -700,
+                                  -430
+                              ],
+                      "size":  [
+                                   680,
+                                   310
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  0,
+                      "mode":  0,
+                      "properties":  {
+
+                                     },
+                      "widgets_values":  [
+                                             "02 试衣后模仿视频动作\n\n用途：人物图 + 服装图先生成穿搭参考图，再用 MimicMotion 模仿动作视频。\n\n输入：\n- Person / Model Image：人物或模特图。\n- Garment Image：服装平铺图或模特穿着图。\n- Motion Reference Video：动作参考视频。\n\n说明：这不是逐帧替换原视频衣服，而是用换好衣服的参考图生成一段跟随参考视频动作的新视频。商业素材请使用成年人、本人授权或模特授权视频。"
+                                         ],
+                      "color":  "#432",
+                      "bgcolor":  "#653"
+                  },
+                  {
+                      "id":  2,
+                      "type":  "LoadImage",
+                      "pos":  [
+                                  -700,
+                                  0
+                              ],
+                      "size":  [
+                                   300,
+                                   320
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  1,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        2
+                                                    ],
+                                          "slot_index":  0
+                                      },
+                                      {
+                                          "name":  "MASK",
+                                          "type":  "MASK",
+                                          "links":  null,
+                                          "slot_index":  1
+                                      }
+                                  ],
+                      "title":  "Person / Model Image",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "LoadImage"
+                                     },
+                      "widgets_values":  [
+                                             "example.png",
+                                             "image"
+                                         ],
+                      "class_type":  "LoadImage",
+                      "_meta":  {
+                                    "title":  "Person / Model Image"
+                                }
+                  },
+                  {
+                      "id":  3,
+                      "type":  "LoadImage",
+                      "pos":  [
+                                  -700,
+                                  370
+                              ],
+                      "size":  [
+                                   300,
+                                   320
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  2,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        3
+                                                    ],
+                                          "slot_index":  0
+                                      },
+                                      {
+                                          "name":  "MASK",
+                                          "type":  "MASK",
+                                          "links":  null,
+                                          "slot_index":  1
+                                      }
+                                  ],
+                      "title":  "Garment Image",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "LoadImage"
+                                     },
+                      "widgets_values":  [
+                                             "example.png",
+                                             "image"
+                                         ],
+                      "class_type":  "LoadImage",
+                      "_meta":  {
+                                    "title":  "Garment Image"
+                                }
+                  },
+                  {
+                      "id":  4,
+                      "type":  "FashnVtonLoader",
+                      "pos":  [
+                                  -250,
+                                  60
+                              ],
+                      "size":  [
+                                   340,
+                                   90
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  3,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "pipeline",
+                                          "type":  "FASHN_VTON_PIPELINE",
+                                          "links":  [
+                                                        1
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "(Down)load Fashn VTON",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "FashnVtonLoader"
+                                     },
+                      "widgets_values":  [
+                                             "fashn-ai/fashn-vton-1.5"
+                                         ],
+                      "class_type":  "FashnVtonLoader",
+                      "_meta":  {
+                                    "title":  "(Down)load Fashn VTON"
+                                }
+                  },
+                  {
+                      "id":  5,
+                      "type":  "FashnVtonInference",
+                      "pos":  [
+                                  180,
+                                  20
+                              ],
+                      "size":  [
+                                   430,
+                                   520
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  4,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "pipeline",
+                                         "type":  "FASHN_VTON_PIPELINE",
+                                         "link":  1
+                                     },
+                                     {
+                                         "name":  "person_image",
+                                         "type":  "IMAGE",
+                                         "link":  2
+                                     },
+                                     {
+                                         "name":  "garment_image",
+                                         "type":  "IMAGE",
+                                         "link":  3
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "name":  "IMAGE",
+                                          "type":  "IMAGE",
+                                          "links":  [
+                                                        4,
+                                                        5,
+                                                        7
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "Fashn VTON Inference",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "FashnVtonInference"
+                                     },
+                      "widgets_values":  [
+                                             "flat-lay",
+                                             "tops",
+                                             1,
+                                             true,
+                                             30,
+                                             1.8,
+                                             42,
+                                             true,
+                                             "auto",
+                                             "fashn_human_parser"
+                                         ],
+                      "class_type":  "FashnVtonInference",
+                      "_meta":  {
+                                    "title":  "Fashn VTON Inference"
+                                }
+                  },
+                  {
+                      "id":  6,
+                      "type":  "SaveImage",
+                      "pos":  [
+                                  690,
+                                  20
+                              ],
+                      "size":  [
+                                   330,
+                                   120
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  5,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "images",
+                                         "type":  "IMAGE",
+                                         "link":  4
+                                     }
+                                 ],
+                      "outputs":  [
+
+                                  ],
+                      "title":  "Save Try-on Reference",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "SaveImage"
+                                     },
+                      "widgets_values":  [
+                                             "fashion_motion_reference"
+                                         ],
+                      "class_type":  "SaveImage",
+                      "_meta":  {
+                                    "title":  "Save Try-on Reference"
+                                }
+                  },
+                  {
+                      "id":  7,
+                      "type":  "PreviewImage",
+                      "pos":  [
+                                  690,
+                                  180
+                              ],
+                      "size":  [
+                                   330,
+                                   360
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  6,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "images",
+                                         "type":  "IMAGE",
+                                         "link":  7
+                                     }
+                                 ],
+                      "outputs":  [
+
+                                  ],
+                      "properties":  {
+                                         "Node name for S\u0026R":  "PreviewImage"
+                                     },
+                      "widgets_values":  [
+
+                                         ],
+                      "class_type":  "PreviewImage",
+                      "_meta":  {
+                                    "title":  "PreviewImage"
+                                }
+                  },
+                  {
+                      "id":  8,
+                      "type":  "LoadVideo",
+                      "pos":  [
+                                  -250,
+                                  670
+                              ],
+                      "size":  [
+                                   340,
+                                   100
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  7,
+                      "mode":  0,
+                      "outputs":  [
+                                      {
+                                          "name":  "VIDEO",
+                                          "type":  "VIDEO",
+                                          "links":  [
+                                                        6
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "Motion Reference Video",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "LoadVideo"
+                                     },
+                      "widgets_values":  [
+                                             "motion_reference.mp4"
+                                         ],
+                      "class_type":  "LoadVideo",
+                      "_meta":  {
+                                    "title":  "Motion Reference Video"
+                                }
+                  },
+                  {
+                      "id":  9,
+                      "type":  "MimicMotionNode",
+                      "pos":  [
+                                  180,
+                                  650
+                              ],
+                      "size":  [
+                                   430,
+                                   420
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  8,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "ref_image",
+                                         "type":  "IMAGE",
+                                         "link":  5
+                                     },
+                                     {
+                                         "name":  "ref_video_path",
+                                         "type":  "VIDEO",
+                                         "link":  6
+                                     }
+                                 ],
+                      "outputs":  [
+                                      {
+                                          "name":  "VIDEO",
+                                          "type":  "VIDEO",
+                                          "links":  [
+                                                        8
+                                                    ],
+                                          "slot_index":  0
+                                      }
+                                  ],
+                      "title":  "MimicMotion",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "MimicMotionNode"
+                                     },
+                      "widgets_values":  [
+                                             768,
+                                             2,
+                                             16,
+                                             6,
+                                             8,
+                                             25,
+                                             2.0,
+                                             15,
+                                             42
+                                         ],
+                      "class_type":  "MimicMotionNode",
+                      "_meta":  {
+                                    "title":  "MimicMotion"
+                                }
+                  },
+                  {
+                      "id":  10,
+                      "type":  "PreViewVideo",
+                      "pos":  [
+                                  690,
+                                  680
+                              ],
+                      "size":  [
+                                   330,
+                                   160
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  9,
+                      "mode":  0,
+                      "inputs":  [
+                                     {
+                                         "name":  "video",
+                                         "type":  "VIDEO",
+                                         "link":  8
+                                     }
+                                 ],
+                      "outputs":  [
+
+                                  ],
+                      "title":  "Preview Output Video",
+                      "properties":  {
+                                         "Node name for S\u0026R":  "PreViewVideo"
+                                     },
+                      "widgets_values":  [
+
+                                         ],
+                      "class_type":  "PreViewVideo",
+                      "_meta":  {
+                                    "title":  "Preview Output Video"
+                                }
+                  },
+                  {
+                      "id":  11,
+                      "type":  "Note",
+                      "pos":  [
+                                  -700,
+                                  760
+                              ],
+                      "size":  [
+                                   760,
+                                   260
+                               ],
+                      "flags":  {
+
+                                },
+                      "order":  10,
+                      "mode":  0,
+                      "properties":  {
+
+                                     },
+                      "widgets_values":  [
+                                             "动作和身材说明：\n- 大幅身材变化会让衣服和人体边界不稳定，建议先保持身材接近原图。\n- 胸部/布料晃动应尽量来自 Motion Reference Video 的真实动作，MimicMotion 只是跟随动作，不是物理仿真。\n- sample_stride 越大视频越短、动作越跳；2 是测试值。\n- 先用 576 分辨率测试，稳定后改 768。"
+                                         ],
+                      "color":  "#223",
+                      "bgcolor":  "#335"
+                  }
+              ],
+    "links":  [
+                  [
+                      1,
+                      4,
+                      0,
+                      5,
+                      0,
+                      "FASHN_VTON_PIPELINE"
+                  ],
+                  [
+                      2,
+                      2,
+                      0,
+                      5,
+                      1,
+                      "IMAGE"
+                  ],
+                  [
+                      3,
+                      3,
+                      0,
+                      5,
+                      2,
+                      "IMAGE"
+                  ],
+                  [
+                      4,
+                      5,
+                      0,
+                      6,
+                      0,
+                      "IMAGE"
+                  ],
+                  [
+                      5,
+                      5,
+                      0,
+                      9,
+                      0,
+                      "IMAGE"
+                  ],
+                  [
+                      6,
+                      8,
+                      0,
+                      9,
+                      1,
+                      "VIDEO"
+                  ],
+                  [
+                      7,
+                      5,
+                      0,
+                      7,
+                      0,
+                      "IMAGE"
+                  ],
+                  [
+                      8,
+                      9,
+                      0,
+                      10,
+                      0,
+                      "VIDEO"
+                  ]
+              ],
+    "groups":  [
+                   {
+                       "id":  1,
+                       "title":  "Inputs",
+                       "bounding":  [
+                                        -750,
+                                        -70,
+                                        390,
+                                        810
+                                    ],
+                       "color":  "#3f789e",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   },
+                   {
+                       "id":  2,
+                       "title":  "Try-on",
+                       "bounding":  [
+                                        -290,
+                                        -30,
+                                        950,
+                                        600
+                                    ],
+                       "color":  "#8A8",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   },
+                   {
+                       "id":  3,
+                       "title":  "Motion",
+                       "bounding":  [
+                                        -290,
+                                        600,
+                                        1350,
+                                        500
+                                    ],
+                       "color":  "#88A",
+                       "font_size":  24,
+                       "flags":  {
+
+                                 }
+                   }
+               ],
+    "config":  {
+
+               },
+    "extra":  {
+                  "ds":  {
+                             "scale":  0.7,
+                             "offset":  [
+                                            790,
+                                            430
+                                        ]
+                         },
+                  "frontendVersion":  "1.41.21",
+                  "VHS_latentpreview":  false,
+                  "VHS_MetadataImage":  true,
+                  "VHS_KeepIntermediate":  true
+              },
+    "version":  0.4
 }

@@ -26,9 +26,22 @@ Dependency check passed with:
 - `blend-modes 2.2.0`
 - `onnx 1.21.0`
 - `segment-anything 1.0`
+- `wget 3.2`
+- `gdown 6.0.0`
+- `easydict 1.13`
+- `timm 1.0.27`
+- `transparent-background 1.3.4`
 
 The venv check reported no broken requirements.
 ComfyUI `--quick-test-for-ci` completed with no custom node import failures.
+
+Runtime environment was normalized to D drive:
+
+- Python base: `D:\Python311`
+- ComfyUI venv: `D:\ComfyUI\venv`
+- C user Python package environment removed: `C:\Users\Administrator\AppData\Roaming\Python\Python311`
+
+The workflow JSON files were updated so executable nodes include `class_type` and `_meta.title`; this fixes prompt validation errors like `Node '(Down)load Fashn VTON' has no class_type`.
 
 ## Reference install commands
 

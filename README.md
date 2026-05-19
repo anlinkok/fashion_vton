@@ -17,6 +17,18 @@ These workflows were prepared for:
 D:\ComfyUI
 ```
 
+The active Python base was moved to:
+
+```text
+D:\Python311
+```
+
+The ComfyUI virtual environment is:
+
+```text
+D:\ComfyUI\venv
+```
+
 Workflow copies are also stored locally under:
 
 ```text
@@ -36,5 +48,6 @@ See `fashion_vton_missing_nodes.md` for the exact local status and remaining mod
 
 ## Notes
 
-Large model files, ComfyUI runtime folders, outputs, caches, and Python virtual environments are intentionally excluded from this repository.
+Workflow JSON files include `class_type` metadata on executable nodes for compatibility with ComfyUI prompt validation.
 
+Large model files, ComfyUI runtime folders, outputs, caches, and Python virtual environments are intentionally excluded from this repository.
