@@ -1,0 +1,37 @@
+# ComfyUI runtime/output folders
+output/
+input/
+temp/
+models/
+custom_nodes/
+user/
+venv/
+
+# Python/cache files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Large model/checkpoint files
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.onnx
+*.bin
+
+# Archives and temporary downloads
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
